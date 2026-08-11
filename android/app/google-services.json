@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "484061352444",
+    "project_id": "food-explorer-73a90",
+    "storage_bucket": "food-explorer-73a90.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:484061352444:android:baef443cec456c9f2aa279",
+        "android_client_info": {
+          "package_name": "com.example.assigmentapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgYZ2IifyHK1-LyWK4BrO9KBbNvFxNlh4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
