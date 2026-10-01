@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import '../../../../core/network/base_state.dart';
-import '../../../../core/widgets/loading_widget.dart';
-import '../../../../core/widgets/error_widget.dart';
-import '../../../../core/widgets/empty_widget.dart';
-
-import '../logic/categories_cubit.dart';
+import 'package:food_explorer/features/categories/ui/cubit/catgories_cubit_state.dart';
+import 'cubit/categories_cubit.dart';
 import '../../home/data/models/meal_model.dart';
 import '../../meal_details/ui/meal_details_screen.dart';
 
@@ -30,66 +24,50 @@ class _CategoryMealsScreenState extends State<CategoryMealsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('وجبات تصنيف: ${widget.categoryName}'),
-      ),
-      body: BlocBuilder<CategoriesCubit, BaseState>(
+      appBar: AppBar(title: Text(widget.categoryName)),
+      body: BlocBuilder<CategoriesCubit, CatgoriesState>(
         builder: (context, state) {
           if (state is LoadingState) {
-            return const LoadingWidget(message: 'جاري تحميل وجبات التصنيف...');
-          } else if (state is ErrorState) {
-            return AppErrorWidget(
-              errorMessage: state.errorMessage,
-              onRetry: () => context
-                  .read<CategoriesCubit>()
-                  .fetchMealsByCategory(widget.categoryName),
-            );
+            return const Center(child: CircularProgressIndicator());
           } else if (state is EmptyState) {
-            return EmptyWidget(message: state.message);
+            return Center(child: Text(state.message));
+          } else if (state is ErrorState) {
+            return Center(child: Text(state.errorMessage));
           } else if (state is SuccessState<List<MealModel>>) {
-            final meals = state.data;
             return GridView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 0.8,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
               ),
-              itemCount: meals.length,
+              itemCount: state.data.length,
               itemBuilder: (context, index) {
-                final meal = meals[index];
-                return GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => MealDetailsScreen(mealId: meal.idMeal),
-                      ),
-                    );
-                  },
-                  child: Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                final meal = state.data[index];
+                return InkWell(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => MealDetailsScreen(mealId: meal.idMeal),
                     ),
+                  ),
+                  child: Card(
                     clipBehavior: Clip.antiAlias,
-                    elevation: 3,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: CachedNetworkImage(
-                            imageUrl: meal.strMealThumb,
+                          child: Image.network(
+                            meal.strMealThumb,
                             fit: BoxFit.cover,
+                            width: double.infinity,
                           ),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
                             meal.strMeal,
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
